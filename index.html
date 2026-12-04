@@ -1,0 +1,408 @@
+﻿<!doctype html>
+<html lang="zh-Hant">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>番茄鐘</title>
+<style>
+*{box-sizing:border-box}body{margin:0;min-height:100svh;display:grid;place-items:center;padding:20px;background:#f51b28;color:#fff4ed;font:1rem system-ui,sans-serif}main{width:min(100%,470px);padding:clamp(18px,6vw,36px);border:1px solid #f8e8dc;border-radius:28px;background:#cf1026;text-align:center}h1{margin:0 0 24px;font-size:1.6rem}.row{display:flex;justify-content:center;gap:8px;flex-wrap:wrap}button{font:inherit;color:inherit;background:transparent;border:1px solid #ffd9d4;border-radius:12px;padding:10px 14px;cursor:pointer}button[aria-pressed=true],#toggle{background:#ff6347;color:#2d100e;border-color:#ff6347;font-weight:700}button:focus-visible{outline:3px solid white;outline-offset:3px}.clock{font-size:clamp(3rem,15vw,5.5rem);font-weight:750;font-variant-numeric:tabular-nums;margin:24px 0 8px}progress{width:100%;height:10px;accent-color:#ff6347;margin-bottom:24px}#status{min-height:1.5em;margin-bottom:0;color:#fff4ed}
+main { position: relative; }
+body { background: radial-gradient(ellipse at 50% 40%, #322653, #120e20 75%); }
+main {
+  width: min(100%, 440px);
+  aspect-ratio: 1;
+  display: grid;
+  align-content: center;
+  margin: 0 0 42px;
+  padding: clamp(10px, 4vw, 35px);
+  border-radius: 50%;
+  border-color: #c9baff;
+  background: radial-gradient(ellipse at 30% 13%, #d6caffb0, transparent 31%),
+    radial-gradient(ellipse at 66% 82%, #6746a3, transparent 58%), #24183e;
+  box-shadow: inset 0 0 28px #baa1ff90, 0 0 50px #9c70ff55;
+}
+main::before {
+  top: auto;
+  bottom: -31px;
+  width: 52%;
+  height: 34px;
+  border-radius: 46% 46% 24% 24%;
+  background: linear-gradient(#66547d, #21182e 70%);
+  clip-path: none;
+}
+h1 { margin-bottom: 10px; }
+.clock { margin: 10px 0 2px; }
+progress { width: 62%; margin: 0 auto 12px; accent-color: #cfb2ff; }
+button[aria-pressed=true], #toggle { background: #dfc6ff; border-color: #dfc6ff; color: #24183e; }
+@media (max-width: 380px) {
+  button { padding: 6px 8px; font-size: .875rem; }
+  .clock { font-size: 3rem; }
+  #status { margin-top: 8px; }
+}
+/* Clear glass: the room lighting remains visible through the sphere. */
+body {
+  background: radial-gradient(ellipse at 25% 26%, #315d74, transparent 49%),
+    radial-gradient(ellipse at 78% 75%, #523b69, transparent 48%), #101421;
+}
+main {
+  isolation: isolate;
+  border-color: #eaf7ffb0;
+  background: radial-gradient(ellipse at 28% 15%, #fff4, transparent 32%),
+    radial-gradient(ellipse at 76% 84%, #b6eaff33, transparent 30%),
+    radial-gradient(circle, transparent 51%, #badfff22 83%, #fbffff66 100%);
+  box-shadow: inset 0 0 22px #deefff65, inset 0 -9px 22px #c8d9ff4d,
+    0 0 30px #b6d5f033, 0 18px 42px #080c2266;
+}
+main::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  top: 9%;
+  left: 13%;
+  width: 29%;
+  height: 10%;
+  border-radius: 50%;
+  transform: rotate(-31deg);
+  background: linear-gradient(#fff, #e9fbff18);
+  filter: blur(3px);
+  pointer-events: none;
+}
+.glass-shard {
+  position: absolute;
+  z-index: -1;
+  width: var(--size);
+  height: calc(var(--size) * 1.65);
+  top: var(--top);
+  left: var(--left);
+  transform: rotate(var(--angle));
+  clip-path: polygon(54% 0, 100% 62%, 35% 100%, 0 43%);
+  background: linear-gradient(128deg, #fff 8%, #b4e4ff60 38%, #90a9e526 52%, #d6ecffba 54%, #83b8e339 80%, #fff 100%);
+  pointer-events: none;
+}
+.glass-shard:nth-of-type(1) { --top: 10%; --left: 5%; --size: 30px; --angle: -29deg; }
+.glass-shard:nth-of-type(2) { --top: 7%; --left: 91%; --size: 22px; --angle: 32deg; }
+.glass-shard:nth-of-type(3) { --top: 76%; --left: 2%; --size: 23px; --angle: 27deg; }
+.glass-shard:nth-of-type(4) { --top: 81%; --left: 91%; --size: 34px; --angle: -32deg; }
+.glass-shard:nth-of-type(5) { --top: 1%; --left: 19%; --size: 14px; --angle: -35deg; }
+.glass-shard:nth-of-type(6) { --top: 3%; --left: 75%; --size: 23px; --angle: 29deg; }
+.glass-shard:nth-of-type(7) { --top: 24%; --left: 97%; --size: 19px; --angle: 62deg; }
+.glass-shard:nth-of-type(8) { --top: 41%; --left: 99%; --size: 30px; --angle: 16deg; }
+.glass-shard:nth-of-type(9) { --top: 59%; --left: 98%; --size: 14px; --angle: -42deg; }
+.glass-shard:nth-of-type(10) { --top: 73%; --left: 97%; --size: 20px; --angle: 48deg; }
+.glass-shard:nth-of-type(11) { --top: 92%; --left: 78%; --size: 16px; --angle: 58deg; }
+.glass-shard:nth-of-type(12) { --top: 97%; --left: 66%; --size: 24px; --angle: -44deg; }
+.glass-shard:nth-of-type(13) { --top: 96%; --left: 27%; --size: 20px; --angle: 39deg; }
+.glass-shard:nth-of-type(14) { --top: 88%; --left: 12%; --size: 38px; --angle: -19deg; }
+.glass-shard:nth-of-type(15) { --top: 63%; --left: -2%; --size: 15px; --angle: 53deg; }
+.glass-shard:nth-of-type(16) { --top: 46%; --left: -4%; --size: 31px; --angle: -18deg; }
+.glass-shard:nth-of-type(17) { --top: 30%; --left: -2%; --size: 18px; --angle: 30deg; }
+.glass-shard:nth-of-type(18) { --top: 17%; --left: 1%; --size: 12px; --angle: -48deg; }
+@media (max-width: 520px) {
+  .glass-shard { translate: -45% 0; scale: .7; }
+}
+.glass-shard {
+  width: calc(var(--size) * 1.25);
+  height: calc(var(--size) * 1.85);
+  clip-path: var(--cut, polygon(48% 0, 100% 76%, 8% 100%));
+  background:
+    linear-gradient(119deg, transparent 24%, #ebfaff 29%, #8dd8ff94 34%, transparent 40%),
+    conic-gradient(from 25deg at 49% 59%, #a4d8ff77, #243f96df 24%, #c4eaffc9 26%, #5698de6e 60%, #e6faffad 63%, #a4d8ff77);
+  border: 2px solid #599bf5b8;
+}
+.glass-shard:nth-of-type(3n) {
+  --cut: polygon(20% 0, 98% 36%, 72% 64%, 49% 100%, 0 48%);
+}
+.glass-shard:nth-of-type(3n + 1) {
+  --cut: polygon(64% 0, 93% 61%, 58% 91%, 5% 100%, 27% 44%);
+}
+.glass-shard:nth-of-type(4n) {
+  width: calc(var(--size) * .75);
+  height: calc(var(--size) * 2.35);
+}
+.glass-shard:nth-of-type(1) { --angle: -52deg; }
+.glass-shard:nth-of-type(2) { --angle: 49deg; }
+.glass-shard:nth-of-type(4) { --angle: 136deg; }
+.glass-shard:nth-of-type(8) { --angle: 87deg; }
+.glass-shard:nth-of-type(12) { --angle: 162deg; }
+.glass-shard:nth-of-type(14) { --angle: -135deg; }
+.glass-shard:nth-of-type(16) { --angle: -87deg; }
+.snowfall {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  clip-path: circle(50% at 50% 50%);
+  overflow: hidden;
+  pointer-events: none;
+}
+.snowfall i {
+  position: absolute;
+  top: -16px;
+  left: var(--x);
+  width: var(--s);
+  height: var(--s);
+  border-radius: 50%;
+  background: #f1fbff;
+  box-shadow: 0 0 5px #d6edffad;
+  opacity: .6;
+  animation: snow-fall var(--t) linear var(--delay) infinite;
+}
+@keyframes snow-fall {
+  0% { top: -16px; transform: translateX(0); }
+  50% { transform: translateX(var(--drift)); }
+  100% { top: 100%; transform: translateX(0); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .snowfall { display: none; }
+}
+.snowbank {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: 50%;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse 44% 12% at 30% 101%, #e8f6ff 97%, transparent 100%),
+    radial-gradient(ellipse 38% 13% at 68% 101%, #f6fbff 97%, transparent 100%),
+    radial-gradient(ellipse 29% 9% at 85% 99%, #c8e4fa 97%, transparent 100%);
+}
+body {
+  font-family: "Arial Rounded MT Bold", "Rounded Mplus 1c", "Microsoft JhengHei", sans-serif;
+}
+h1, .clock, button {
+  font-style: normal;
+  font-weight: 800;
+}
+h1 { letter-spacing: .08em; }
+.clock { letter-spacing: -.015em; }
+.snowbank {
+
+  overflow: hidden;
+  background: none;
+}
+.snowbank::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  top: calc(100% - var(--snow-level, 0%) - 8%);
+  background:
+    radial-gradient(ellipse at 30% 100%, #e8f6ff55, transparent 75%),
+    linear-gradient(165deg, #effaff50, #bedcf17d);
+  border-top: 2px solid #f6fbff9c;
+  border-radius: 49% 51% 0 0 / 9px 12px 0 0;
+  transition: top 200ms linear;
+}
+@media (prefers-reduced-motion: reduce) {
+  .snowbank::before { transition: none; }
+}
+.snowfall-above-snow {
+  position: absolute;
+  inset: 0;
+  clip-path: inset(0 0 calc(var(--snow-level, 0%) + 8%) 0);
+  transition: clip-path 200ms linear;
+}
+@property --snow-level {
+  syntax: "<percentage>";
+  inherits: true;
+  initial-value: 0%;
+}
+@property --snow-wave {
+  syntax: "<length>";
+  inherits: true;
+  initial-value: 0px;
+}
+main {
+  transition: --snow-level 200ms linear;
+  animation: snow-wave 3s ease-in-out infinite alternate;
+  --snowline: max(0px, calc(92% - var(--snow-level) * 0.92));
+  --snow-edge: 0 var(--snowline),
+    12% calc(var(--snowline) - var(--snow-wave)),
+    25% var(--snowline),
+    38% calc(var(--snowline) + var(--snow-wave)),
+    50% var(--snowline),
+    62% calc(var(--snowline) - var(--snow-wave)),
+    75% var(--snowline),
+    88% calc(var(--snowline) + var(--snow-wave)),
+    100% var(--snowline);
+}
+.snowbank {
+  clip-path: polygon(var(--snow-edge), 100% 100%, 0 100%);
+}
+.snowbank::before {
+  top: max(0px, calc(var(--snowline) - 7px));
+  border: 0;
+  border-radius: 0;
+  transition: none;
+}
+.snowfall-above-snow {
+  clip-path: polygon(0 0, var(--snow-edge), 100% 0);
+  transition: none;
+}
+main[data-snow-full] { --snow-wave: 0px; animation: none; }
+@keyframes snow-wave {
+  from { --snow-wave: -6px; }
+  to { --snow-wave: 6px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  main { animation: none; transition: none; }
+}
+main[data-timer-running] .snowfall i {
+  animation-duration: calc(var(--t) / 1.3);
+}
+</style>
+<main>
+<div class="snowbank" aria-hidden="true"></div>
+<div class="snowfall" aria-hidden="true"><div class='snowfall-above-snow'>
+  <i style="--x:9%;--s:6px;--t:5s;--delay:-0s;--drift:-18px"></i>
+  <i style="--x:46%;--s:9px;--t:6s;--delay:-3.4s;--drift:-9px"></i>
+  <i style="--x:83%;--s:12px;--t:7s;--delay:-6.8s;--drift:0px"></i>
+  <i style="--x:20%;--s:15px;--t:8s;--delay:-10.2s;--drift:9px"></i>
+  <i style="--x:57%;--s:6px;--t:9s;--delay:-3s;--drift:18px"></i>
+  <i style="--x:94%;--s:9px;--t:10s;--delay:-6.4s;--drift:-18px"></i>
+  <i style="--x:31%;--s:12px;--t:11s;--delay:-9.8s;--drift:-9px"></i>
+  <i style="--x:68%;--s:15px;--t:5s;--delay:-2.6s;--drift:0px"></i>
+  <i style="--x:5%;--s:6px;--t:6s;--delay:-6s;--drift:9px"></i>
+  <i style="--x:42%;--s:9px;--t:7s;--delay:-9.4s;--drift:18px"></i>
+  <i style="--x:79%;--s:12px;--t:8s;--delay:-2.2s;--drift:-18px"></i>
+  <i style="--x:16%;--s:15px;--t:9s;--delay:-5.6s;--drift:-9px"></i>
+  <i style="--x:53%;--s:6px;--t:10s;--delay:-9s;--drift:0px"></i>
+  <i style="--x:90%;--s:9px;--t:11s;--delay:-1.8s;--drift:9px"></i>
+  <i style="--x:27%;--s:12px;--t:5s;--delay:-5.2s;--drift:18px"></i>
+  <i style="--x:64%;--s:15px;--t:6s;--delay:-8.6s;--drift:-18px"></i>
+  <i style="--x:1%;--s:6px;--t:7s;--delay:-1.4s;--drift:-9px"></i>
+  <i style="--x:38%;--s:9px;--t:8s;--delay:-4.8s;--drift:0px"></i>
+  <i style="--x:75%;--s:12px;--t:9s;--delay:-8.2s;--drift:9px"></i>
+  <i style="--x:12%;--s:15px;--t:10s;--delay:-1s;--drift:18px"></i>
+  <i style="--x:49%;--s:6px;--t:11s;--delay:-4.4s;--drift:-18px"></i>
+  <i style="--x:86%;--s:9px;--t:5s;--delay:-7.8s;--drift:-9px"></i>
+</div></div>
+<span class="glass-shard" aria-hidden="true"></span>
+<span class="glass-shard" aria-hidden="true"></span>
+<span class="glass-shard" aria-hidden="true"></span>
+<span class="glass-shard" aria-hidden="true"></span>
+<span class="glass-shard" aria-hidden="true"></span>
+<span class="glass-shard" aria-hidden="true"></span>
+<span class="glass-shard" aria-hidden="true"></span>
+<span class="glass-shard" aria-hidden="true"></span>
+<span class="glass-shard" aria-hidden="true"></span>
+<span class="glass-shard" aria-hidden="true"></span>
+<span class="glass-shard" aria-hidden="true"></span>
+<span class="glass-shard" aria-hidden="true"></span>
+<span class="glass-shard" aria-hidden="true"></span>
+<span class="glass-shard" aria-hidden="true"></span>
+<span class="glass-shard" aria-hidden="true"></span>
+<span class="glass-shard" aria-hidden="true"></span>
+<span class="glass-shard" aria-hidden="true"></span>
+<span class="glass-shard" aria-hidden="true"></span>
+<h1>番茄鐘</h1>
+<div class="row" role="group" aria-label="計時模式">
+<button data-minutes="25" aria-pressed="true">專注</button>
+<button data-minutes="5" aria-pressed="false">短休息</button>
+<button data-minutes="15" aria-pressed="false">長休息</button>
+</div>
+<div class="clock" id="clock" role="timer">25:00</div>
+<progress id="progress" max="1500000" value="0" aria-label="計時進度"></progress>
+<div class="row">
+<button id="toggle">開始</button>
+<button id="reset">重設</button>
+</div>
+<p id="status" role="status">準備開始</p>
+<div>
+  <label id="mode-minutes-label" for="mode-minutes">專注時間（分鐘）</label>
+  <input id="mode-minutes" type="number" min="1" max="120" step="1" value="25" required style="width: 4.5em; font: inherit">
+</div>
+</main>
+<script>
+const modes = document.querySelectorAll('[data-minutes]');
+const clock = document.getElementById('clock');
+const progress = document.getElementById('progress');
+const snowGlobe = document.querySelector('main');
+const toggle = document.getElementById('toggle');
+const status = document.getElementById('status');
+const modeMinutes = document.getElementById('mode-minutes');
+const minutesLabel = document.getElementById('mode-minutes-label');
+let mode = modes[0];
+let duration = Number(mode.dataset.minutes) * 60000;
+let remaining = duration;
+let deadline = null;
+let interval = null;
+
+function render() {
+  const seconds = Math.ceil(remaining / 1000);
+  const minutesText = String(Math.floor(seconds / 60)).padStart(2, '0');
+  const secondsText = String(seconds % 60).padStart(2, '0');
+  clock.textContent = minutesText + ':' + secondsText;
+  document.title = clock.textContent + ' · ' + mode.textContent + ' · 番茄鐘';
+  progress.max = duration;
+  progress.value = duration - remaining;
+  const elapsedPercent = (progress.value / duration) * 100;
+  snowGlobe.style.setProperty('--snow-level', elapsedPercent + '%');
+  snowGlobe.toggleAttribute('data-snow-full', elapsedPercent === 100);
+}
+
+function stop() {
+  clearInterval(interval);
+  snowGlobe.removeAttribute('data-timer-running');
+  interval = null;
+  deadline = null;
+  toggle.textContent = '開始';
+  modeMinutes.disabled = false;
+}
+
+function update() {
+  if (deadline === null) return;
+  remaining = Math.max(0, deadline - Date.now());
+  render();
+  if (remaining === 0) {
+    stop();
+    status.textContent = mode.textContent + '結束';
+  }
+}
+
+function reset() {
+  stop();
+  modeMinutes.value = mode.dataset.minutes;
+  minutesLabel.textContent = mode.textContent + '時間（分鐘）';
+  duration = Number(mode.dataset.minutes) * 60000;
+  remaining = duration;
+  status.textContent = '準備開始';
+  render();
+}
+
+toggle.addEventListener('click', () => {
+  if (deadline !== null) {
+    update();
+    if (deadline === null) return;
+    stop();
+    toggle.textContent = '繼續';
+    status.textContent = '已暫停';
+    return;
+  }
+  if (!modeMinutes.reportValidity()) return;
+  if (remaining === 0) reset();
+  modeMinutes.disabled = true;
+  deadline = Date.now() + remaining;
+  snowGlobe.setAttribute('data-timer-running', '');
+  toggle.textContent = '暫停';
+  status.textContent = mode.textContent + '中';
+  interval = setInterval(update, 200);
+  update();
+});
+
+modeMinutes.addEventListener('change', () => {
+  if (deadline !== null || !modeMinutes.reportValidity()) return;
+  mode.dataset.minutes = String(modeMinutes.valueAsNumber);
+  reset();
+});
+document.getElementById('reset').addEventListener('click', reset);
+document.addEventListener('visibilitychange', update);
+modes.forEach(button => {
+  button.addEventListener('click', () => {
+    if (mode === button) return;
+    mode.setAttribute('aria-pressed', 'false');
+    mode = button;
+    mode.setAttribute('aria-pressed', 'true');
+    reset();
+  });
+});
+render();
+</script>
+</html>
